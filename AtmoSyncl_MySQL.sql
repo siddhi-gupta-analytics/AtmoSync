@@ -1579,3 +1579,145 @@ FROM Sensor_Data
 GROUP BY container_id
 
 ORDER BY high_temperature_percentage DESC;
+
+
+-- ============================================================
+-- CONTAINER HUMIDITY ANALYTICS
+-- Extends the basic average-humidity query above.
+-- Does not modify or overwrite source readings.
+-- ============================================================
+
+-- 1. HUMIDITY PROFILE AND VARIABILITY BY CONTAINER
+SELECT
+    container_id,
+    COUNT(relative_humidity_pct) AS valid_humidity_readings,
+    ROUND(AVG(relative_humidity_pct), 2) AS average_humidity_pct,
+    ROUND(MIN(relative_humidity_pct), 2) AS minimum_humidity_pct,
+    ROUND(MAX(relative_humidity_pct), 2) AS maximum_humidity_pct,
+    ROUND(MAX(relative_humidity_pct) - MIN(relative_humidity_pct), 2)
+        AS humidity_range_pct,
+    ROUND(STDDEV_POP(relative_humidity_pct), 3) AS humidity_stddev
+FROM Sensor_Data
+WHERE relative_humidity_pct IS NOT NULL
+GROUP BY container_id
+ORDER BY container_id;
+
+
+-- 2. DAILY HUMIDITY TREND BY CONTAINER
+SELECT
+    container_id,
+    DATE(timestamp_local) AS reading_date,
+    COUNT(relative_humidity_pct) AS valid_readings,
+    ROUND(AVG(relative_humidity_pct), 2) AS average_humidity_pct,
+    ROUND(MIN(relative_humidity_pct), 2) AS minimum_humidity_pct,
+    ROUND(MAX(relative_humidity_pct), 2) AS maximum_humidity_pct
+FROM Sensor_Data
+WHERE relative_humidity_pct IS NOT NULL
+GROUP BY container_id, DATE(timestamp_local)
+ORDER BY container_id, reading_date;
+
+
+-- 3. HUMIDITY CHANGE BETWEEN CONSECUTIVE READINGS
+-- Returns the 20 largest absolute changes for investigation.
+-- This is a ranking, not a predefined failure threshold.
+WITH humidity_changes AS (
+    SELECT
+        container_id,
+        timestamp_local,
+        relative_humidity_pct,
+        LAG(relative_humidity_pct) OVER (
+            PARTITION BY container_id
+            ORDER BY timestamp_local
+        ) AS previous_humidity_pct
+    FROM Sensor_Data
+    WHERE relative_humidity_pct IS NOT NULL
+)
+SELECT
+    container_id,
+    timestamp_local,
+    previous_humidity_pct,
+    relative_humidity_pct AS current_humidity_pct,
+    ROUND(relative_humidity_pct - previous_humidity_pct, 2)
+        AS humidity_change_pct_points,
+    ROUND(ABS(relative_humidity_pct - previous_humidity_pct), 2)
+        AS absolute_humidity_change
+FROM humidity_changes
+WHERE previous_humidity_pct IS NOT NULL
+ORDER BY absolute_humidity_change DESC, container_id, timestamp_local
+LIMIT 20;
+
+
+-- 4. HUMIDITY VARIABILITY RANKING
+-- Lower standard deviation means less variation in this dataset.
+WITH humidity_stability AS (
+    SELECT
+        container_id,
+        COUNT(relative_humidity_pct) AS valid_readings,
+        AVG(relative_humidity_pct) AS average_humidity,
+        STDDEV_POP(relative_humidity_pct) AS humidity_stddev
+    FROM Sensor_Data
+    WHERE relative_humidity_pct IS NOT NULL
+    GROUP BY container_id
+)
+SELECT
+    container_id,
+    valid_readings,
+    ROUND(average_humidity, 2) AS average_humidity_pct,
+    ROUND(humidity_stddev, 3) AS humidity_stddev,
+    RANK() OVER (ORDER BY humidity_stddev ASC) AS variability_rank
+FROM humidity_stability
+ORDER BY variability_rank, container_id;
+
+
+-- 5. HUMIDITY OUTLIER SCREENING USING QUARTILE BUCKETS
+-- NTILE(4) divides each container's ordered readings into four groups.
+-- Q1/Q3 below are bucket-boundary approximations for this screening.
+-- Potential flags are for review only; no source values are changed.
+WITH humidity_ranked AS (
+    SELECT
+        container_id,
+        timestamp_local,
+        relative_humidity_pct,
+        NTILE(4) OVER (
+            PARTITION BY container_id
+            ORDER BY relative_humidity_pct
+        ) AS quartile_bucket
+    FROM Sensor_Data
+    WHERE relative_humidity_pct IS NOT NULL
+),
+humidity_quartiles AS (
+    SELECT
+        container_id,
+        MAX(CASE WHEN quartile_bucket = 1
+            THEN relative_humidity_pct END) AS q1,
+        MIN(CASE WHEN quartile_bucket = 4
+            THEN relative_humidity_pct END) AS q3
+    FROM humidity_ranked
+    GROUP BY container_id
+),
+humidity_bounds AS (
+    SELECT
+        container_id,
+        q1,
+        q3,
+        q3 - q1 AS iqr,
+        q1 - 1.5 * (q3 - q1) AS lower_bound,
+        q3 + 1.5 * (q3 - q1) AS upper_bound
+    FROM humidity_quartiles
+)
+SELECT
+    r.container_id,
+    r.timestamp_local,
+    r.relative_humidity_pct,
+    ROUND(b.q1, 2) AS first_quartile_bucket_boundary,
+    ROUND(b.q3, 2) AS third_quartile_bucket_boundary,
+    ROUND(b.iqr, 2) AS interquartile_range,
+    ROUND(b.lower_bound, 2) AS lower_iqr_bound,
+    ROUND(b.upper_bound, 2) AS upper_iqr_bound,
+    'POTENTIAL OUTLIER - REVIEW' AS screening_status
+FROM humidity_ranked AS r
+INNER JOIN humidity_bounds AS b
+    ON r.container_id = b.container_id
+WHERE r.relative_humidity_pct < b.lower_bound
+   OR r.relative_humidity_pct > b.upper_bound
+ORDER BY r.container_id, r.timestamp_local;
