@@ -1721,3 +1721,102 @@ INNER JOIN humidity_bounds AS b
 WHERE r.relative_humidity_pct < b.lower_bound
    OR r.relative_humidity_pct > b.upper_bound
 ORDER BY r.container_id, r.timestamp_local;
+
+
+
+-- ============================================================
+-- MARKET PRICE ANALYTICS
+-- ============================================================
+
+-- 1. Price movement between consecutive reporting dates
+WITH price_movement AS (
+    SELECT
+        price_date,
+        market,
+        commodity,
+        reported_price_inr_quintal,
+        LAG(reported_price_inr_quintal) OVER (
+            PARTITION BY market, commodity
+            ORDER BY price_date
+        ) AS previous_reported_price
+    FROM Market_Prices
+    WHERE reported_price_inr_quintal IS NOT NULL
+)
+SELECT
+    price_date,
+    market,
+    commodity,
+    reported_price_inr_quintal,
+    previous_reported_price,
+    reported_price_inr_quintal - previous_reported_price
+        AS price_change_inr,
+    ROUND(
+        (reported_price_inr_quintal - previous_reported_price)
+        / NULLIF(previous_reported_price, 0) * 100,
+        2
+    ) AS price_change_pct
+FROM price_movement
+ORDER BY market, commodity, price_date;
+
+
+-- 2. Market-wise price summary
+SELECT
+    market,
+    commodity,
+    COUNT(reported_price_inr_quintal) AS available_price_records,
+    MIN(reported_price_inr_quintal) AS lowest_reported_price,
+    MAX(reported_price_inr_quintal) AS highest_reported_price,
+    ROUND(AVG(reported_price_inr_quintal), 2) AS average_reported_price
+FROM Market_Prices
+GROUP BY market, commodity
+ORDER BY commodity, market;
+
+
+-- 3. Price spread analysis where minimum and maximum prices exist
+SELECT
+    price_date,
+    market,
+    commodity,
+    min_price_inr_quintal,
+    max_price_inr_quintal,
+    max_price_inr_quintal - min_price_inr_quintal
+        AS price_spread_inr,
+    ROUND(
+        (max_price_inr_quintal - min_price_inr_quintal)
+        / NULLIF(min_price_inr_quintal, 0) * 100,
+        2
+    ) AS price_spread_pct
+FROM Market_Prices
+WHERE min_price_inr_quintal IS NOT NULL
+  AND max_price_inr_quintal IS NOT NULL
+ORDER BY price_date, market;
+
+
+-- 4. Market price data completeness
+SELECT
+    market,
+    commodity,
+    COUNT(*) AS total_records,
+    COUNT(min_price_inr_quintal) AS min_price_available,
+    COUNT(modal_price_inr_quintal) AS modal_price_available,
+    COUNT(max_price_inr_quintal) AS max_price_available,
+    COUNT(reported_price_inr_quintal) AS reported_price_available,
+    COUNT(modal_price_inr_kg) AS price_per_kg_available
+FROM Market_Prices
+GROUP BY market, commodity;
+
+
+-- 5. Compare reported prices across markets
+SELECT
+    commodity,
+    market,
+    ROUND(AVG(reported_price_inr_quintal), 2)
+        AS average_reported_price,
+    RANK() OVER (
+        PARTITION BY commodity
+        ORDER BY AVG(reported_price_inr_quintal) DESC
+    ) AS market_price_rank
+FROM Market_Prices
+WHERE reported_price_inr_quintal IS NOT NULL
+GROUP BY commodity, market
+ORDER BY commodity, market_price_rank;
