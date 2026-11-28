@@ -1820,3 +1820,107 @@ FROM Market_Prices
 WHERE reported_price_inr_quintal IS NOT NULL
 GROUP BY commodity, market
 ORDER BY commodity, market_price_rank;
+
+
+-- ============================================================
+-- TRANSPORTATION ROUTE ANALYTICS
+-- ============================================================
+
+-- 1. Route-level operational overview
+SELECT
+    origin_city,
+    destination_city,
+    road_distance_km,
+    estimated_transport_cost_inr,
+    data_status,
+    CASE
+        WHEN road_distance_km IS NULL
+          OR estimated_transport_cost_inr IS NULL
+            THEN 'Incomplete'
+        ELSE 'Complete'
+    END AS route_data_completeness
+FROM Transport_Routes
+ORDER BY origin_city, destination_city;
+
+
+-- 2. Transportation cost per kilometre
+-- Calculated only when both distance and cost are available.
+SELECT
+    origin_city,
+    destination_city,
+    road_distance_km,
+    estimated_transport_cost_inr,
+    ROUND(
+        estimated_transport_cost_inr / NULLIF(road_distance_km, 0),
+        2
+    ) AS transport_cost_per_km
+FROM Transport_Routes
+WHERE road_distance_km > 0
+  AND estimated_transport_cost_inr >= 0
+ORDER BY transport_cost_per_km DESC;
+
+
+-- 3. Route distance and cost availability summary
+SELECT
+    COUNT(*) AS total_routes,
+    COUNT(road_distance_km) AS routes_with_distance,
+    COUNT(estimated_transport_cost_inr) AS routes_with_cost,
+    SUM(
+        CASE
+            WHEN road_distance_km IS NOT NULL
+             AND estimated_transport_cost_inr IS NOT NULL
+            THEN 1 ELSE 0
+        END
+    ) AS routes_with_complete_metrics,
+    ROUND(
+        100.0 * SUM(
+            CASE
+                WHEN road_distance_km IS NOT NULL
+                 AND estimated_transport_cost_inr IS NOT NULL
+                THEN 1 ELSE 0
+            END
+        ) / NULLIF(COUNT(*), 0),
+        2
+    ) AS route_metric_completeness_pct
+FROM Transport_Routes;
+
+
+-- 4. Route cost and distance classification
+SELECT
+    origin_city,
+    destination_city,
+    CASE
+        WHEN road_distance_km IS NULL THEN 'Distance unavailable'
+        WHEN road_distance_km <= 0 THEN 'Invalid distance'
+        ELSE 'Distance available'
+    END AS distance_status,
+    CASE
+        WHEN estimated_transport_cost_inr IS NULL
+            THEN 'Cost unavailable'
+        WHEN estimated_transport_cost_inr < 0
+            THEN 'Invalid cost'
+        ELSE 'Cost available'
+    END AS cost_status
+FROM Transport_Routes
+ORDER BY origin_city, destination_city;
+
+
+-- 6. Identify routes requiring additional data
+SELECT
+    origin_city,
+    destination_city,
+    road_distance_km,
+    estimated_transport_cost_inr,
+    CASE
+        WHEN road_distance_km IS NULL
+         AND estimated_transport_cost_inr IS NULL
+            THEN 'Distance and cost required'
+        WHEN road_distance_km IS NULL
+            THEN 'Distance required'
+        WHEN estimated_transport_cost_inr IS NULL
+            THEN 'Cost required'
+        ELSE 'No missing route metrics'
+    END AS data_requirement
+FROM Transport_Routes
+WHERE road_distance_km IS NULL
+   OR estimated_transport_cost_inr IS NULL;
