@@ -1924,3 +1924,96 @@ SELECT
 FROM Transport_Routes
 WHERE road_distance_km IS NULL
    OR estimated_transport_cost_inr IS NULL;
+
+
+
+-- ============================================================
+-- ADVANCED VIBRATION ANALYTICS
+-- ============================================================
+
+-- 1. Container-wise vibration profile
+SELECT
+    container_id,
+    COUNT(vibration_g) AS total_readings,
+    ROUND(AVG(vibration_g), 3) AS average_vibration_g,
+    ROUND(MIN(vibration_g), 3) AS minimum_vibration_g,
+    ROUND(MAX(vibration_g), 3) AS maximum_vibration_g,
+    ROUND(STDDEV_POP(vibration_g), 3) AS vibration_stddev_g
+FROM Sensor_Data
+GROUP BY container_id
+ORDER BY average_vibration_g DESC;
+
+
+-- 2. Vibration changes between consecutive readings
+WITH vibration_sequence AS (
+    SELECT
+        container_id,
+        timestamp_local,
+        vibration_g,
+        LAG(vibration_g) OVER (
+            PARTITION BY container_id
+            ORDER BY timestamp_local
+        ) AS previous_vibration_g
+    FROM Sensor_Data
+)
+SELECT
+    container_id,
+    timestamp_local,
+    previous_vibration_g,
+    vibration_g,
+    ROUND(
+        vibration_g - previous_vibration_g, 3
+    ) AS vibration_change_g,
+    ROUND(
+        ABS(vibration_g - previous_vibration_g), 3
+    ) AS absolute_vibration_change_g
+FROM vibration_sequence
+WHERE previous_vibration_g IS NOT NULL
+ORDER BY absolute_vibration_change_g DESC;
+
+
+-- 3. Container-wise vibration variability ranking
+SELECT
+    container_id,
+    ROUND(AVG(vibration_g), 3) AS average_vibration_g,
+    ROUND(STDDEV_POP(vibration_g), 3) AS vibration_variability_g,
+    RANK() OVER (
+        ORDER BY STDDEV_POP(vibration_g) DESC
+    ) AS variability_rank
+FROM Sensor_Data
+GROUP BY container_id;
+
+
+-- 4. Hourly vibration trend
+SELECT
+    container_id,
+    DATE(timestamp_local) AS reading_date,
+    HOUR(timestamp_local) AS reading_hour,
+    COUNT(*) AS reading_count,
+    ROUND(AVG(vibration_g), 3) AS average_vibration_g,
+    ROUND(MAX(vibration_g), 3) AS maximum_vibration_g
+FROM Sensor_Data
+GROUP BY
+    container_id,
+    DATE(timestamp_local),
+    HOUR(timestamp_local)
+ORDER BY container_id, reading_date, reading_hour;
+
+
+-- 5. Combined sensor monitoring overview
+SELECT
+    container_id,
+    COUNT(*) AS total_readings,
+    ROUND(AVG(temperature_c), 2) AS average_temperature_c,
+    ROUND(AVG(relative_humidity_pct), 2) AS average_humidity_pct,
+    ROUND(AVG(vibration_g), 3) AS average_vibration_g,
+    SUM(CASE WHEN vibration_g >= 0.53 THEN 1 ELSE 0 END)
+        AS high_vibration_readings,
+    SUM(CASE WHEN temperature_c IS NULL
+              OR relative_humidity_pct IS NULL
+              OR vibration_g IS NULL
+        THEN 1 ELSE 0 END) AS incomplete_sensor_readings
+FROM Sensor_Data
+GROUP BY container_id
+ORDER BY container_id;
+
