@@ -2017,3 +2017,143 @@ FROM Sensor_Data
 GROUP BY container_id
 ORDER BY container_id;
 
+
+
+-- ============================================================
+-- ADVANCED SENSOR DATA QUALITY ANALYSIS
+-- ============================================================
+
+-- 1. Timestamp coverage by container
+WITH container_coverage AS (
+    SELECT
+        container_id,
+        COUNT(*) AS actual_readings,
+        MIN(timestamp_local) AS first_reading,
+        MAX(timestamp_local) AS last_reading,
+        TIMESTAMPDIFF(
+            MINUTE,
+            MIN(timestamp_local),
+            MAX(timestamp_local)
+        ) AS total_minutes
+    FROM Sensor_Data
+    GROUP BY container_id
+)
+SELECT
+    container_id,
+    actual_readings,
+    first_reading,
+    last_reading,
+    total_minutes,
+    FLOOR(total_minutes / 15) + 1 AS expected_readings_at_15_min_intervals,
+    actual_readings - (FLOOR(total_minutes / 15) + 1)
+        AS reading_count_difference
+FROM container_coverage
+ORDER BY container_id;
+
+
+-- 2. Identify irregular timestamp intervals
+WITH ordered_readings AS (
+    SELECT
+        container_id,
+        timestamp_local,
+        LAG(timestamp_local) OVER (
+            PARTITION BY container_id
+            ORDER BY timestamp_local
+        ) AS previous_timestamp
+    FROM Sensor_Data
+)
+SELECT
+    container_id,
+    previous_timestamp,
+    timestamp_local,
+    TIMESTAMPDIFF(
+        MINUTE,
+        previous_timestamp,
+        timestamp_local
+    ) AS interval_minutes,
+    CASE
+        WHEN TIMESTAMPDIFF(
+            MINUTE,
+            previous_timestamp,
+            timestamp_local
+        ) = 15 THEN 'Regular interval'
+        WHEN TIMESTAMPDIFF(
+            MINUTE,
+            previous_timestamp,
+            timestamp_local
+        ) > 15 THEN 'Possible missing readings'
+        WHEN TIMESTAMPDIFF(
+            MINUTE,
+            previous_timestamp,
+            timestamp_local
+        ) < 15 THEN 'Short interval'
+        ELSE 'Review interval'
+    END AS interval_status
+FROM ordered_readings
+WHERE previous_timestamp IS NOT NULL
+  AND TIMESTAMPDIFF(
+      MINUTE,
+      previous_timestamp,
+      timestamp_local
+  ) <> 15
+ORDER BY container_id, timestamp_local;
+
+
+-- 3. Sensor completeness percentage by container
+SELECT
+    container_id,
+    COUNT(*) AS total_records,
+    ROUND(
+        100.0 * COUNT(temperature_c) / NULLIF(COUNT(*), 0),
+        2
+    ) AS temperature_completeness_pct,
+    ROUND(
+        100.0 * COUNT(relative_humidity_pct) / NULLIF(COUNT(*), 0),
+        2
+    ) AS humidity_completeness_pct,
+    ROUND(
+        100.0 * COUNT(vibration_g) / NULLIF(COUNT(*), 0),
+        2
+    ) AS vibration_completeness_pct,
+    ROUND(
+        100.0 * COUNT(
+            CASE
+                WHEN temperature_c IS NOT NULL
+                 AND relative_humidity_pct IS NOT NULL
+                 AND vibration_g IS NOT NULL
+                THEN 1
+            END
+        ) / NULLIF(COUNT(*), 0),
+        2
+    ) AS overall_sensor_completeness_pct
+FROM Sensor_Data
+GROUP BY container_id
+ORDER BY container_id;
+
+
+-- 4. Data provenance and status distribution
+SELECT
+    data_status,
+    COUNT(*) AS record_count,
+    ROUND(
+        100.0 * COUNT(*) /
+        NULLIF((SELECT COUNT(*) FROM Sensor_Data), 0),
+        2
+    ) AS record_percentage
+FROM Sensor_Data
+GROUP BY data_status
+ORDER BY record_count DESC;
+
+
+-- 5. Daily sensor reading distribution
+SELECT
+    container_id,
+    DATE(timestamp_local) AS reading_date,
+    COUNT(*) AS readings_recorded,
+    COUNT(temperature_c) AS temperature_readings,
+    COUNT(relative_humidity_pct) AS humidity_readings,
+    COUNT(vibration_g) AS vibration_readings
+FROM Sensor_Data
+GROUP BY container_id, DATE(timestamp_local)
+ORDER BY container_id, reading_date;
+
