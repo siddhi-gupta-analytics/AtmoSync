@@ -1,75 +1,211 @@
 # AtmoSync
 
-**Micro-Climate Arbitrage Analytics – Data Analytics Internship Project**
+## Micro-Climate Arbitrage Analytics
 
-AtmoSync is a data analytics project focused on analyzing container sensor telemetry, commodity information, market prices, and transportation routes to support data-driven decision-making in supply chain and micro-climate analytics.
+**Project category:** Data Analytics Internship Project
 
-## Project Overview
+AtmoSync is a data analytics project that brings together container
+sensor telemetry, commodity information, market prices, and
+transportation-route data. The project focuses on data collection
+review, data quality validation, SQL-based analysis, and transparent
+reporting to support supply-chain and micro-climate analytics.
 
-The project combines data collection, data validation, SQL-based analysis, and reporting to examine the quality and consistency of datasets related to container monitoring and market analytics.
+> **Data-use note:** Sensor readings in the current dataset are
+> simulated. Commodity records contain example or placeholder
+> information. Missing market-price and route values are intentionally
+> retained as `NULL` until verified source data is available.
 
-## Data Sources
+------------------------------------------------------------------------
 
-The project currently works with the following datasets:
+## 1. Project objectives
 
-- **Sensor Data** – Container temperature, humidity, and vibration measurements.
-- **Commodity Data** – Commodity information and associated identifiers.
-- **Market Prices** – Market price information, including available price metrics.
-- **Transport Routes** – Route details and transportation-related information.
-- **Data Sources** – Information about the datasets and their origins.
+-   Review the structure, completeness, and consistency of the supplied
+    datasets.
+-   Validate sensor readings and their 15-minute timestamp sequence.
+-   Identify missing values, duplicates, invalid ranges, and potential
+    statistical outliers.
+-   Build a MySQL script for table creation, data loading, validation,
+    and analytical queries.
+-   Analyse sensor behaviour, market-price observations, and
+    transportation-route information.
+-   Document findings, limitations, and outstanding data requirements
+    without fabricating values.
 
-## Project Work Completed
+## 2. Dataset overview
 
-- Reviewed and analyzed the provided Excel datasets.
-- Performed data quality and validation checks.
-- Identified missing values, duplicate records, and potential outliers.
-- Examined sensor readings and timestamp consistency.
-- Developed SQL scripts for database setup, table definitions, data insertion, and validation.
-- Prepared a validated Excel workbook containing validation summaries, outlier screening, and vibration flags.
-- Generated detailed Excel and SQL validation reports.
-- Added a consolidated SQL validation summary covering record counts, duplicates, missing values, timestamp consistency, and data range checks.
-- Added a data quality scorecard summarizing the validation status of individual datasets.
+  ------------------------------------------------------------------------
+  Dataset                                    Records Current observations
+  --------------------- ---------------------------- ---------------------
+  `Sensor_Data`                                1,000 Five containers
+                                                     (`C001`--`C005`), 200
+                                                     readings per
+                                                     container
 
-## Data Validation
+  `Commodity_Data`                                 3 Example project
+                                                     records; some variety
+                                                     details are
+                                                     placeholders
 
-Validation activities include:
+  `Market_Prices`                                  9 Eight records have
+                                                     missing minimum,
+                                                     modal, and maximum
+                                                     prices
 
-- Missing-value analysis
-- Duplicate-record checks
-- Sensor timestamp interval checks
-- Temperature, humidity, and vibration range checks
-- Vibration outlier screening using the Interquartile Range (IQR) method
-- Commodity data validation
-- Market price validation
-- Transportation route data validation
+  `Transport_Routes`                               3 Distance and
+                                                     estimated transport
+                                                     cost are missing for
+                                                     all three routes
 
-Potential anomalies are identified for analysis without automatically modifying or deleting the original source records.
-Validation findings and expected results are documented in the Excel and SQL validation reports. SQL validation queries have been prepared, but execution in MySQL is pending.
+  `Data_Sources`                                   6 Two source URL values
+                                                     are missing
+  ------------------------------------------------------------------------
 
-## Project Files
+The four SQL data tables contain 1,015 records in total. `Data_Sources`
+is also documented in the workbook and validation reports.
 
-| File | Description |
-|---|---|
-| `AtmoSyncl_MySQL.sql` | SQL database creation, table definitions, data insertion, and validation queries |
-| `AtmoSync_Final_Validated.xlsx` | Validated workbook with summary and screening sheets |
-| `AtmoSync_Data_Cleaning_Validation_Report.docx` | Detailed data cleaning and validation report |
-| `AtmoSync_Excel_Validation_Report.txt` | Excel dataset validation summary |
-| `AtmoSync_SQL_Validation_Report.txt` | SQL validation documentation and expected results |
+## 3. Data validation findings
 
-## Technologies Used
+### Sensor telemetry
 
-- SQL
-- MySQL
-- Microsoft Excel
-- Data Cleaning
-- Data Validation
-- Data Analysis
+-   Timestamp coverage: 1 November 2026 to 3 November 2026.
+-   All 995 consecutive within-container intervals checked are exactly
+    15 minutes.
+-   Temperature range: 3.96--10.78 °C.
+-   Relative humidity range: 59.9--81.8%.
+-   Vibration range: 0.02--0.64 g.
+-   IQR screening identified six potential vibration outliers. These are
+    review flags, not confirmed errors, and were not changed.
 
-## Project Objective
+### Other datasets
 
-The objective of AtmoSync is to establish a structured data validation and analytics workflow that improves data reliability and supports further analysis of container telemetry, commodities, market prices, and transportation information.
+-   `Commodity_Data`: three records, with example or unrecorded variety
+    details.
+-   `Market_Prices`: 24 missing cells across the minimum, modal, and
+    maximum price columns (eight missing values in each column).
+-   `Transport_Routes`: all three records have missing road distance and
+    estimated transport cost.
+-   `Data_Sources`: two source URL cells are blank for simulated/example
+    datasets.
 
----
+Missing values and potential outliers are preserved. No source records
+were deleted and no missing values were invented or imputed.
 
-**Project:** AtmoSync  
+## 4. SQL analytics and validation
+
+The main SQL script, `AtmoSyncl_MySQL.sql`, contains database/table
+setup, inserts, data-quality checks, and analysis queries.
+
+The current analysis coverage includes:
+
+-   **Sensor checks:** missing values, duplicates, timestamp continuity,
+    container IDs, and physical-range screening.
+-   **Temperature analytics:** sudden temperature-change detection,
+    container stability, and temperature risk assessment.
+-   **Humidity analytics:** container profiles, daily trends,
+    consecutive-reading changes, variability, and potential outlier
+    screening.
+-   **Vibration analytics:** container profiles, consecutive-reading
+    changes, variability ranking, hourly trends, and combined sensor
+    monitoring.
+-   **Market-price analytics:** consecutive-date price movement,
+    percentage change, market summaries, price spread, completeness, and
+    market ranking.
+-   **Route analytics:** route completeness, cost-per-kilometre where
+    inputs exist, route metric availability, and missing-data
+    requirements.
+-   **Data-quality analytics:** timestamp coverage, irregular intervals,
+    sensor completeness, provenance/status distribution, and daily
+    reading counts.
+
+Analytical outputs depend on the values present in the source data. For
+example, cost-per-kilometre analysis cannot return a calculated value
+for routes whose distance or cost is missing.
+
+## 5. Project workflow
+
+1.  Review the source workbook and its datasets.
+2.  Inspect completeness, duplicates, timestamp continuity, value
+    ranges, and potential outliers.
+3.  Preserve source values and document unresolved data issues.
+4.  Use the SQL script to define tables and load the project records.
+5.  Run validation and analytical queries in MySQL.
+6.  Compare actual SQL outputs with the independently inspected expected
+    results.
+7.  Record execution evidence and update the validation reports after
+    verification.
+
+## 6. Repository files
+
+  -------------------------------------------------------------------------------------
+  File                                              Purpose
+  ------------------------------------------------- -----------------------------------
+  `AtmoSyncl_MySQL.sql`                             MySQL database setup, table
+                                                    definitions, inserts, validation,
+                                                    and analytics
+
+  `AtmoSync_Final_Validated.xlsx`                   Validated workbook with summary and
+                                                    screening sheets
+
+  `AtmoSync_Data_Cleaning_Validation_Report.docx`   Detailed data cleaning and
+                                                    validation report
+
+  `AtmoSync_Excel_Validation_Report.txt`            Excel dataset validation findings
+
+  `AtmoSync_SQL_Validation_Report.txt`              SQL validation coverage, expected
+                                                    results, and execution status
+
+  `AtmoSync_Data_Dictionary.md`                     Dataset and field definitions, if
+                                                    included in the repository
+  -------------------------------------------------------------------------------------
+
+## 7. Technologies used
+
+-   SQL and MySQL
+-   Microsoft Excel
+-   Data cleaning and validation
+-   Exploratory data analysis
+-   Window functions and aggregate queries
+
+## 8. Execution instructions and safety note
+
+1.  Open `AtmoSyncl_MySQL.sql` in MySQL Workbench.
+2.  Connect to the intended MySQL instance.
+3.  Review the script before execution.
+4.  Execute the script and inspect the row-count, validation, and
+    analytical result sets.
+5.  Compare actual outputs with the expected results in
+    `AtmoSync_SQL_Validation_Report.txt`.
+6.  Capture execution evidence and update the report only after
+    successful verification.
+
+**Important:** The SQL script contains `DROP TABLE IF EXISTS` statements
+and recreates project tables. It is a rebuild script. Do not execute it
+in an environment containing table data that must be preserved. Use an
+appropriate test database or back up required data first.
+
+## 9. SQL execution status
+
+The project validation report records that MySQL execution was pending
+when the report was prepared. The expected results were independently
+calculated from the workbook; they are not proof of successful SQL
+execution. Update this section and the SQL validation report after
+running the script and verifying the results in MySQL.
+
+## 10. Current limitations and next steps
+
+-   Replace example commodity details with verified shipment information
+    if operational analysis is required.
+-   Obtain missing market minimum/modal/maximum prices from a reliable
+    source.
+-   Verify route distances and obtain refrigerated transport quotations.
+-   Add source URLs for datasets where authoritative sources are
+    available.
+-   Review the six vibration flags in context; do not treat statistical
+    flags as confirmed sensor faults.
+-   Execute the SQL script in MySQL and record actual results and
+    screenshots.
+
+------------------------------------------------------------------------
+
+**Project:** AtmoSync\
 **Category:** Data Analytics Internship Project
