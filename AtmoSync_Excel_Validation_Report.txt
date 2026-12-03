@@ -1,66 +1,150 @@
-AtmoSync - Excel Data Cleaning & Validation Report
-Workbook: AtmoSync_Data_Collection.xlsx
+AtmoSync - Excel Data Cleaning and Validation Report Source workbook:
+AtmoSync_Data_Collection.xlsx Validated workbook:
+AtmoSync_Final_Validated.xlsx
 
-Scope: All workbook sheets were inspected. Original source data was preserved; no records were deleted and no missing values or unusual readings were fabricated/corrected.
+1. Scope and approach
 
-Sheet-by-sheet findings:
-START_HERE: 7 rows; no missing values or duplicates. Instruction sheet; no cleaning required.
-Sensor_Data: 1000 rows; 0 exact duplicates; 0 missing cells.
-  - Container IDs: C001-C005; 200 readings per container.
-  - Timestamps: range 2026-11-01 00:00:00 through 2026-11-03 01:45:00.
-  - 995 within-container consecutive intervals checked; all are exactly 15 minutes; no gaps/duplicates found.
-  - Temperature range: 3.96 to 10.78 C.
-  - Relative humidity range: 59.9 to 81.8%.
-  - Vibration range: 0.02 to 0.64 g.
-  - IQR screening: temperature 0 flags; humidity 0 flags; vibration 6 potential flags. Flags are not assumed errors and were retained.
-Commodity_Data: 3 rows; 0 duplicates; 0 missing cells.
-  - Lot IDs are unique (LOT001-LOT003). Records are examples/placeholders. LOT001 variety says example; LOT002/LOT003 variety is not recorded. Notes instruct replacing with actual shipment data.
-Market_Prices: 9 rows; 0 duplicates; 24 missing cells.
-  - 8 rows have missing min/modal/max prices (8 each); these remain blank/NULL. Reported prices and supplied kg price conversions are populated.
-  - Dates and numeric price fields parse; no negative prices found. Source/coverage notes indicate limited market observations.
-Transport_Routes: 3 rows; 0 duplicates; 6 missing cells.
-  - All 3 routes have missing distance and estimated transport cost. Kept blank/NULL; route notes say verification and quotation are required.
-Data_Sources: 6 rows; 0 duplicates; 2 missing cells.
-  - Two source_url values are missing for simulated/example datasets; left blank.
+All workbook sheets were inspected. The original source data was
+preserved: no records were deleted, and no missing values or unusual
+readings were fabricated or corrected. Validation findings are reported
+as observed; unresolved values remain missing.
 
-Changes made:
-- Added Validation_Summary, Outlier_Screening and Vibration_Flags sheets to the output workbook.
-- Original six worksheets and their data were retained; no source values were changed.
-- Formatting was normalized on export and headers frozen/filters enabled.
+2. Workbook-level findings
 
-Unresolved items:
-- Example commodity details need actual shipment data if the project is later used operationally.
-- Market price min/modal/max values unavailable for 8 dates.
-- Route distance and refrigerated transport cost unavailable for all 3 routes.
-- Two source URLs absent for simulated/example sources.
-- Six vibration readings flagged statistically for review, not corrected.
+  ----------------------------------------------------------------------------------------
+  Sheet                         Rows       Duplicate   Missing cells Notes
+                                             records                 
+  ------------------ --------------- --------------- --------------- ---------------------
+  START_HERE                       7               0               0 Instruction sheet; no
+                                                                     cleaning required
 
-Data Quality Scorecard:
+  Sensor_Data                  1,000               0               0 Five containers, 200
+                                                                     readings each
 
-Sensor_Data: PASS
-- Record completeness: 100%.
-- Duplicate checks: Passed.
-- Timestamp consistency: Passed.
-- Physical range checks: Passed based on defined screening criteria.
-- Outlier review: 6 vibration readings flagged for investigation.
+  Commodity_Data                   3               0               0 Example/placeholder
+                                                                     details are present
 
-Commodity_Data: REVIEW
-- Completeness and duplicate checks: Passed.
-- Unique lot IDs: Confirmed.
-- Example/placeholder records require replacement with actual shipment information.
+  Market_Prices                    9               0              24 Eight rows have
+                                                                     missing min/modal/max
+                                                                     prices
 
-Market_Prices: REVIEW
-- Duplicate checks: Passed.
-- Negative price checks: Passed.
-- Missing min/modal/max price values: 24 cells across 8 records.
+  Transport_Routes                 3               0               6 Distance and
+                                                                     estimated transport
+                                                                     cost missing in all
+                                                                     rows
 
-Transport_Routes: REVIEW
-- Duplicate checks: Passed.
-- Distance and refrigerated transport cost: Missing for all 3 routes.
+  Data_Sources                     6               0               2 Two source URL values
+                                                                     are blank
+  ----------------------------------------------------------------------------------------
 
-Data_Sources: REVIEW
-- Duplicate checks: Passed.
-- Missing source URLs: 2 records.
+3. Sensor_Data validation
 
-Overall Assessment:
-Sensor_Data demonstrates strong structural and temporal consistency. Other datasets require additional information before they can be considered fully operationally ready. Missing values and potential vibration outliers were preserved to maintain source-data integrity. No numerical quality score was assigned because weighted quality criteria were not formally defined.
+-   Container IDs: C001-C005; 200 readings per container.
+-   Timestamp range: 2026-11-01 00:00:00 through 2026-11-03 01:45:00.
+-   995 consecutive within-container intervals were checked; all were
+    exactly 15 minutes.
+-   Temperature range: 3.96 to 10.78 °C.
+-   Relative humidity range: 59.9 to 81.8%.
+-   Vibration range: 0.02 to 0.64 g.
+-   IQR screening identified 0 temperature flags, 0 humidity flags, and
+    6 potential vibration flags.
+
+The six vibration flags are statistical screening results, not confirmed
+sensor errors. They were retained without modification.
+
+4. Commodity_Data validation
+
+-   Three records were inspected.
+-   No duplicate records or missing cells were identified.
+-   Lot IDs are unique: LOT001-LOT003.
+-   LOT001 variety contains example wording; LOT002 and LOT003 variety
+    is not recorded.
+-   Notes identify these records as example project data and indicate
+    that actual shipment information should replace placeholders when
+    available.
+
+5. Market_Prices validation
+
+-   Nine records were inspected; no duplicates were identified.
+-   Eight records have missing minimum, modal, and maximum prices: eight
+    missing cells in each of those three columns, 24 missing cells
+    total.
+-   Reported prices and supplied INR/kg price conversions are populated.
+-   No negative price values were found.
+-   Source and coverage notes indicate that the observations are limited
+    and should not be interpreted as a national median.
+
+The missing price fields remain blank/NULL; no values were estimated or
+filled.
+
+6. Transport_Routes validation
+
+-   Three records were inspected; no duplicates were identified.
+-   All three records have missing road distance and estimated transport
+    cost.
+-   The route notes indicate that verification and quotation are
+    required.
+
+The missing route metrics remain blank/NULL until supported by verified
+information.
+
+7. Data_Sources validation
+
+-   Six records were inspected; no duplicates were identified.
+-   Two source_url cells are blank for simulated/example datasets.
+-   Missing URLs were not fabricated.
+
+8. Validated workbook changes
+
+The validated output workbook contains the original six worksheets and
+adds: - Validation_Summary - Outlier_Screening - Vibration_Flags
+
+Formatting was normalized on export, and headers were frozen and filters
+enabled. Original source worksheets and their data were retained.
+
+9. Data quality scorecard
+
+Sensor_Data — PASS - Record completeness: 100%. - Duplicate checks:
+passed. - Timestamp consistency: passed. - Physical range checks: passed
+based on the defined screening criteria. - Outlier review: six vibration
+readings flagged for investigation.
+
+Commodity_Data — REVIEW - Completeness and duplicate checks: passed. -
+Unique lot IDs: confirmed. - Example/placeholder records require
+replacement with actual shipment information.
+
+Market_Prices — REVIEW - Duplicate checks: passed. - Negative price
+checks: passed. - Missing minimum/modal/maximum price values: 24 cells
+across eight records.
+
+Transport_Routes — REVIEW - Duplicate checks: passed. - Distance and
+refrigerated transport cost are missing for all three routes.
+
+Data_Sources — REVIEW - Duplicate checks: passed. - Two source URL
+values are missing.
+
+10. Unresolved items and follow-up
+
+-   Obtain actual shipment details to replace example commodity
+    information, if operational use is intended.
+-   Obtain verified minimum, modal, and maximum market prices for the
+    eight affected records.
+-   Verify all three route distances and obtain refrigerated transport
+    cost quotations.
+-   Add source URLs where authoritative source information is available.
+-   Review the six vibration flags in context; do not treat statistical
+    flags as confirmed errors.
+
+11. Overall assessment
+
+Sensor_Data demonstrates strong structural and temporal consistency
+within the checks performed. The other datasets require additional
+information before they can be considered fully operationally ready.
+
+Missing values and potential vibration outliers were preserved to
+maintain source-data integrity. No numerical overall quality score was
+assigned because weighted quality criteria were not formally defined.
+
+Data integrity statement: This report documents observed validation
+findings. It does not claim that missing information has been resolved,
+and it does not represent potential outliers as confirmed errors.
