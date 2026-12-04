@@ -209,3 +209,23 @@ running the script and verifying the results in MySQL.
 
 **Project:** AtmoSync\
 **Category:** Data Analytics Internship Project
+
+
+## Individual Contribution
+
+My individual contribution to the AtmoSync project focused on SQL development, data analytics, data quality validation, and project documentation.
+
+### Key Responsibilities
+
+- Reviewed the supplied datasets and identified missing values, duplicate records, and potential data anomalies.
+- Developed and enhanced the MySQL script for database creation, table definitions, data insertion, and validation.
+- Implemented SQL queries for temperature, humidity, and vibration analysis.
+- Developed market-price analytical queries to examine price movements, market comparisons, and price completeness.
+- Implemented transportation-route analysis to identify missing route metrics and evaluate available cost information.
+- Built additional data quality queries for timestamp consistency, sensor completeness, and data-status analysis.
+- Prepared and improved the SQL, Excel, and Word validation reports.
+- Updated the project README to document implementation details and project progress.
+
+### Individual Focus
+
+My primary focus was strengthening the SQL analytics and data validation components of AtmoSync while maintaining source-data integrity and documenting the project's findings and limitations.
