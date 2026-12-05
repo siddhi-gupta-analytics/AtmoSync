@@ -229,3 +229,50 @@ My individual contribution to the AtmoSync project focused on SQL development, d
 ### Individual Focus
 
 My primary focus was strengthening the SQL analytics and data validation components of AtmoSync while maintaining source-data integrity and documenting the project's findings and limitations.
+
+
+## Technical Implementation
+
+The AtmoSync project uses SQL-based data validation and analytical techniques to examine sensor telemetry, market prices, commodity information, and transportation routes.
+
+### 1. Database and Table Implementation
+- Created the database and defined tables for Sensor_Data, Commodity_Data, Market_Prices, and Transport_Routes.
+- Inserted the supplied project records into the respective tables.
+- Used appropriate data types and table structures to support validation and analysis.
+
+### 2. Data Quality Implementation
+- Implemented checks to identify NULL values and duplicate records.
+- Validated sensor readings against expected physical ranges.
+- Used timestamp comparisons to identify irregular intervals between consecutive sensor readings.
+- Reviewed potential outliers using statistical screening without automatically modifying source records.
+- Preserved missing values instead of inserting assumed or fabricated data.
+
+### 3. Sensor Analytics
+- Used aggregate functions to calculate minimum, maximum, and average sensor readings.
+- Applied window functions such as `LAG()` to compare consecutive temperature, humidity, and vibration readings.
+- Analysed daily trends and container-wise variations.
+- Used `NTILE(4)` for quartile-based screening of potential statistical outliers.
+- Developed queries to examine temperature changes, humidity variability, vibration patterns, and container stability.
+
+### 4. Market Price Analytics
+- Analysed price movements across available dates.
+- Used `LAG()` to compare consecutive market-price observations.
+- Calculated percentage changes where the required values were available.
+- Examined price spreads, market summaries, and comparative rankings.
+- Identified incomplete price records and retained missing values.
+
+### 5. Transportation Route Analytics
+- Reviewed route-level data completeness.
+- Examined available distance and transportation cost information.
+- Implemented cost-per-kilometre calculations where the required inputs were available.
+- Identified missing route metrics that require verification from reliable sources.
+
+### 6. SQL Techniques Used
+- Aggregate functions: `COUNT()`, `SUM()`, `AVG()`, `MIN()`, and `MAX()`.
+- Window functions: `LAG()`, `RANK()`, and `NTILE()`.
+- Common Table Expressions (CTEs) to organize analytical queries.
+- Conditional logic using `CASE WHEN`.
+- NULL handling and safe calculations using `NULLIF()`.
+- Grouping, filtering, sorting, and date-based analysis.
+
+These implementations provide a structured approach to validating the supplied datasets and analysing the available information while maintaining data integrity.
