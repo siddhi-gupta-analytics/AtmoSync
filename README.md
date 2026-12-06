@@ -276,3 +276,37 @@ The AtmoSync project uses SQL-based data validation and analytical techniques to
 - Grouping, filtering, sorting, and date-based analysis.
 
 These implementations provide a structured approach to validating the supplied datasets and analysing the available information while maintaining data integrity.
+
+
+## Challenges Faced
+
+During the development and validation of AtmoSync, several data-related and analytical challenges were identified.
+
+### 1. Missing Data
+- Several market-price records had missing minimum, modal, and maximum price values.
+- Transportation-route records were missing road distance and estimated transport cost.
+- Some data-source URL values were unavailable.
+- These missing values limited certain calculations and comparisons.
+
+### 2. Simulated and Incomplete Information
+- Sensor readings were simulated rather than collected from physical devices.
+- Some commodity details contained example or placeholder information.
+- This required careful interpretation of analytical results to avoid treating sample data as verified operational information.
+
+### 3. Sensor Data Validation
+- Validating timestamp continuity across multiple containers required comparing consecutive readings.
+- Statistical screening identified potential vibration outliers that needed further review.
+- Distinguishing potential anomalies from confirmed sensor faults was important to avoid incorrect conclusions.
+
+### 4. Analytical Limitations
+- Price movement and percentage-change calculations depended on the availability of valid market-price values.
+- Transportation cost-per-kilometre calculations could not be completed for routes with missing distance or cost information.
+- Statistical outlier flags required contextual review rather than automatic correction.
+
+### 5. Maintaining Data Integrity
+- Missing values were retained instead of replacing them with assumptions.
+- Potential outliers were flagged for review without deleting or modifying the original records.
+- Analytical findings and execution status were documented separately to distinguish expected results from verified SQL execution.
+
+These challenges highlighted the importance of data completeness, validation, source reliability, and transparent reporting in analytics projects.
+
