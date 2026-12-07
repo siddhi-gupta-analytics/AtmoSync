@@ -310,3 +310,37 @@ During the development and validation of AtmoSync, several data-related and anal
 
 These challenges highlighted the importance of data completeness, validation, source reliability, and transparent reporting in analytics projects.
 
+
+## Key Learnings
+
+Working on AtmoSync provided practical experience in SQL development, data validation, and analytical problem-solving.
+
+- Gained hands-on experience in designing database tables and working with structured datasets.
+- Improved SQL skills through aggregate functions, joins, CTEs, and window functions.
+- Learned to use `LAG()`, `RANK()`, and `NTILE()` for time-series comparisons, rankings, and statistical screening.
+- Understood the importance of identifying missing values, duplicates, irregular timestamps, and potential outliers.
+- Developed a better understanding of sensor telemetry and its application in supply-chain analytics.
+- Learned to preserve source-data integrity and avoid making assumptions when information is incomplete.
+- Improved technical documentation by maintaining SQL scripts, validation reports, and project README files.
+- Strengthened analytical thinking by interpreting results and documenting limitations.
+
+## Current Project Status
+
+The project has completed its dataset review, validation analysis, SQL development, and documentation improvements.
+
+### Completed
+- Reviewed the supplied datasets and documented their structure.
+- Performed data-quality checks for missing values, duplicates, timestamp continuity, and potential outliers.
+- Developed SQL analytics for temperature, humidity, vibration, market prices, and transportation routes.
+- Prepared and enhanced the project validation reports.
+- Updated project documentation and the data dictionary.
+
+### Pending / Future Improvements
+- Execute the complete SQL script in MySQL and verify actual query outputs.
+- Capture execution evidence and update the SQL execution report.
+- Obtain verified market-price and transportation-route information.
+- Replace example commodity details with reliable source information where available.
+- Review potential vibration outliers using additional contextual data.
+
+The project currently provides a structured SQL-based analytics and validation framework. Further improvements depend on verified source data and successful execution testing in MySQL.
+
