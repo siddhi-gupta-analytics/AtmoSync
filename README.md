@@ -344,3 +344,40 @@ The project has completed its dataset review, validation analysis, SQL developme
 
 The project currently provides a structured SQL-based analytics and validation framework. Further improvements depend on verified source data and successful execution testing in MySQL.
 
+
+## Project Execution and Reproducibility
+
+The AtmoSync project follows a structured workflow to make dataset validation and SQL analysis easier to reproduce and review.
+
+### Execution Workflow
+
+1. Review the original project workbook and understand the available datasets.
+2. Inspect dataset structure, column names, data types, and record counts.
+3. Perform data-quality checks for missing values, duplicates, timestamp consistency, and invalid ranges.
+4. Review potential statistical outliers without automatically modifying source records.
+5. Prepare the database schema and SQL statements for the four core datasets.
+6. Execute the SQL script in a suitable MySQL test environment.
+7. Compare actual query outputs with the expected validation findings.
+8. Document execution results, errors, and unresolved data issues.
+
+### Reproducibility Guidelines
+
+- Maintain the original source workbook separately from the validated copy.
+- Keep SQL scripts and validation reports updated with project changes.
+- Record the execution environment and MySQL version when testing is completed.
+- Verify row counts and analytical outputs after SQL execution.
+- Preserve missing values until reliable source information becomes available.
+- Update project documentation whenever new validation checks or analytical queries are introduced.
+
+### Verification Checklist
+
+- [ ] Review database and table creation.
+- [ ] Verify inserted row counts.
+- [ ] Execute NULL and duplicate checks.
+- [ ] Verify timestamp continuity.
+- [ ] Review sensor analytics outputs.
+- [ ] Review market-price and transportation analytics.
+- [ ] Record actual MySQL execution results.
+
+This workflow supports consistent testing, transparent documentation, and future improvements to the AtmoSync analytics project.
+
