@@ -3,6 +3,17 @@
 ## Project Overview
 AtmoSync is a data analytics project focused on monitoring cold-chain conditions and analyzing avocado market prices. The project combines simulated sensor data, commodity inventory information, market price observations, and transport route records to support data-driven decision-making.
 
+## Project Scope
+AtmoSync focuses on analyzing cold-chain environmental conditions and avocado market intelligence using structured datasets.
+The project covers four major analytical areas:
+
+1. **Environmental Monitoring:** Analyzing temperature, humidity, and vibration readings across multiple containers.
+2. **Inventory Analysis:** Monitoring avocado stock quantities across different commodity lots.
+3. **Market Intelligence:** Evaluating historical market prices and identifying price fluctuations.
+4. **Logistics Analysis:** Reviewing transport route records and identifying missing operational information.
+
+The project aims to demonstrate how data analytics tools can help organize operational data, identify patterns, and support informed business decisions.
+
 ## Objectives
 - Monitor temperature, humidity, and vibration across containers.
 - Analyze sensor readings and identify environmental variations.
